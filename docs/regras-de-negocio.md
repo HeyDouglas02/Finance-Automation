@@ -68,6 +68,8 @@ O orçamento de um mês é pago com a renda que cai no mês seguinte, como um sa
 ## 10. Conferência de faturas
 
 - Para cada fatura: total do banco, soma das compras recebidas, encargos e diferença.
+- O banco às vezes fecha a fatura antes de mandar as compras definitivas. As parcelas dessa fatura que ainda não chegaram (previstas) entram como **parcelas a chegar** e não contam como diferença.
+- Diferença = total − compras − encargos − parcelas a chegar. Sobrando: "faltam R$ X que o banco não mandou".
 - Diferenças são mostradas, não corrigidas automaticamente.
 - A fatura é marcada como paga quando o pagamento aparece no cartão.
 

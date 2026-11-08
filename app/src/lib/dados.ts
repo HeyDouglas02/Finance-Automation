@@ -8,7 +8,7 @@ export type ResumoMes = { competencia: string; renda: number; saidas: number; sa
 export type GrupoMes = { grupo: string; tipo: string; gasto: number; limite: number | null; resta: number | null; excesso: number | null; detalhe?: string };
 export type FaturaCartao = {
   cartao: string; total: number; previsto: number; vencimento: string; fechada: boolean;
-  somaCompras: number; encargos: number;   // conferência (regra 10), só em fatura fechada
+  somaCompras: number; encargos: number; aChegar: number;   // conferência (regra 10), só em fatura fechada
 };
 export type Fatura = {
   total: number; real: number; previsto: number; vencimento: string;
@@ -49,12 +49,12 @@ export async function buscarMeses(): Promise<ResumoMes[]> {
 /** Faturas dos cartões no mês do orçamento: fechada = total do banco; aberta = compras que já chegaram + parcelas previstas. */
 export async function buscarFatura(competencia: string): Promise<Fatura> {
   const { data, error } = await supabase.from('v_faturas_mes')
-    .select('cartao, real, previsto, total, vencimento, fechada, soma_compras, encargos').eq('competencia', competencia).order('vencimento');
+    .select('cartao, real, previsto, total, vencimento, fechada, soma_compras, encargos, a_chegar').eq('competencia', competencia).order('vencimento');
   if (error) throw error;
   if (!data?.length) return null;
   const porCartao = data.map(f => ({
     cartao: f.cartao, total: num(f.total), previsto: num(f.previsto), vencimento: f.vencimento, fechada: f.fechada,
-    somaCompras: num(f.soma_compras), encargos: num(f.encargos),
+    somaCompras: num(f.soma_compras), encargos: num(f.encargos), aChegar: num(f.a_chegar),
   }));
   const situacao = porCartao.every(f => f.fechada) ? 'fechada'
     : data.some(f => num(f.real) !== 0) ? 'aberta' : 'prevista';   // nada real ainda = mês futuro

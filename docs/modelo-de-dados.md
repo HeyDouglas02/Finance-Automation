@@ -89,4 +89,4 @@ erDiagram
 | `v_orcamento_grupos` | Cada grupo no mês: limite, gasto, excesso e quanto ainda resta depois do corte proporcional |
 | `v_parcelamentos` | Cada parcela do mês (real ou prevista), com a sua parte, quanto falta e o mês da última |
 | `v_ritmo` | Sua parte acumulada dia a dia |
-| `v_faturas_mes` | Fatura de cada cartão por mês: total do banco se fechada; se aberta ou futura, compras que já chegaram + parcelas previstas. Com soma das compras e encargos pra conferência (regra 10) |
+| `v_faturas_mes` | Fatura de cada cartão por mês: total do banco se fechada; se aberta ou futura, compras que já chegaram + parcelas previstas. Com soma das compras, encargos e parcelas a chegar (fechada) pra conferência (regra 10) |

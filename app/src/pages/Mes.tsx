@@ -358,18 +358,21 @@ function LinhaResumo({ nome, valor, cor, forte = false, aoTocar }: { nome: strin
   return aoTocar ? <button onClick={aoTocar} style={estilo}>{conteudo}</button> : <div style={estilo}>{conteudo}</div>;
 }
 
-/** Conferência (regra 10): total do banco × soma das compras recebidas. Toque abre as compras do cartão. */
+/** Conferência (regra 10): total do banco × compras recebidas, encargos e parcelas a chegar. Toque abre as compras do cartão. */
 function Conferencia({ fatura: f, aoTocar }: { fatura: FaturaCartao; aoTocar: () => void }) {
-  const diferenca = f.total - f.somaCompras;
+  const diferenca = f.total - f.somaCompras - f.encargos - f.aChegar;
   const confere = Math.abs(diferenca) < 0.01;
   return (
     <button onClick={aoTocar} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
       marginTop: 6, fontSize: 12, textAlign: 'left' }}>
       <span className="mutado">
         compras R$ {reais(f.somaCompras)}{f.encargos > 0 ? ` · encargos R$ ${reais(f.encargos)}` : ''}
+        {f.aChegar > 0 ? ` · parcelas a chegar R$ ${reais(f.aChegar)}` : ''}
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600, color: confere ? 'var(--positivo)' : 'var(--mel)' }}>
-        {confere ? '✓ confere' : `⚠ diferença ${diferenca > 0 ? '+' : '−'}R$ ${reais(Math.abs(diferenca))}`}
+        {confere ? '✓ confere' : diferenca > 0
+          ? `⚠ faltam R$ ${reais(diferenca)} que o banco não mandou`
+          : `⚠ compras passam R$ ${reais(-diferenca)} do total`}
         <Icone nome="seta" tamanho={11} cor="#C9C2B7" />
       </span>
     </button>
