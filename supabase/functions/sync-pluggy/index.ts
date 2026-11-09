@@ -171,12 +171,14 @@ async function processarTransacoes(
     const data = dataLocal(t.date)!;
     const m = t.creditCardMetadata ?? {};
     const billId = m.billId ?? null;
+    // há banco que manda o total de parcelas sem o número: entra como compra comum
+    const parcelada = m.totalInstallments > 1 && m.installmentNumber >= 1;
     return {
       id: t.id, cartao_id: cartao.id, data, descricao: t.description, valor: valorEmReais(t),
       status: t.status === 'PENDING' ? 'PENDING' : 'POSTED',
       tipo: ehPagamentoFatura(t.description, t.category) ? 'ignorado' : 'gasto',
-      parcela_num: m.totalInstallments > 1 ? m.installmentNumber : null,
-      parcela_total: m.totalInstallments > 1 ? m.totalInstallments : null,
+      parcela_num: parcelada ? m.installmentNumber : null,
+      parcela_total: parcelada ? m.totalInstallments : null,
       compra_original: m.purchaseDate ? dataLocal(m.purchaseDate) : null,
       fatura_id: billId, cartao_final: m.cardNumber ?? null,
       competencia: competencia(data, billId ? vencimentoDa[billId] ?? null : null, cartao.dia_fechamento, cartao.dia_vencimento),

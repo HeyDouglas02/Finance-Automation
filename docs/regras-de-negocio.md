@@ -38,6 +38,7 @@ O orçamento de um mês é pago com a renda que cai no mês seguinte, como um sa
 - Quando a parcela real chega, substitui a previsão. Se o valor mudar, fica marcada.
 - A classificação dada a uma parcela vale para as seguintes da mesma compra.
 - Parcelas da mesma compra são agrupadas mesmo que o banco informe a data da compra com até 5 dias de diferença.
+- Se o banco manda o total de parcelas sem o número da parcela, a compra entra como compra comum (sem "3/10" e sem previsão das seguintes).
 
 ## 6. Débito
 

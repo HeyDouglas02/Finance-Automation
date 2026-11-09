@@ -99,14 +99,14 @@ Segredos entram por variável (`Read-Host`), sem aparecer na tela nem ficar no h
    ```powershell
    Invoke-RestMethod -Method Patch -Uri "https://api.supabase.com/v1/projects/<ref>/config/auth" -Headers @{ Authorization = "Bearer $env:SUPABASE_ACCESS_TOKEN" } -ContentType "application/json" -Body '{"disable_signup": true}'
    ```
-2. Criar o usuário com a chave secret (`$secreta`, do passo 4), que fica só na variável. **A pessoa digita a própria senha** (mínimo 6). (Montando a Duda, este item rodou com a `service_role` legacy, antes de desligá-la; com a secret nova ainda não foi testado.)
+2. Criar o usuário com a chave secret (`$secreta`, do passo 4), que fica só na variável. **A pessoa digita a própria senha** (mínimo 6). O `-UserAgent` é obrigatório: o PowerShell 5 se apresenta como "Mozilla/5.0" e o Supabase recusa a secret ("Forbidden use of secret API key in browser").
    ```powershell
    $servico = $secreta
    $email = Read-Host "E-mail"
    $s = Read-Host "Senha (a pessoa digita)" -AsSecureString
    $senhaPessoa = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
    $corpo = @{ email = $email; password = $senhaPessoa; email_confirm = $true } | ConvertTo-Json
-   Invoke-RestMethod -Method Post -Uri "https://<ref>.supabase.co/auth/v1/admin/users" -Headers @{ apikey = $servico } -ContentType "application/json" -Body $corpo
+   Invoke-RestMethod -Method Post -Uri "https://<ref>.supabase.co/auth/v1/admin/users" -Headers @{ apikey = $servico } -UserAgent "finance-setup" -ContentType "application/json" -Body $corpo
    ```
    `email_confirm` evita o e-mail de confirmação (que apontaria para `localhost`). Anotar o **id** da resposta.
 3. Marcar como dona (sem isso o RLS não mostra nada); o `count` tem que dar 1:
