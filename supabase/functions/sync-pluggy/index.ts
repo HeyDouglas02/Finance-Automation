@@ -11,7 +11,7 @@
 
 import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import {
-  achaRegra, competencia, dataLocal, diasDoCartao, ehPagamentoFatura, ehTaxa, grupoParcela,
+  achaRegra, competencia, competenciaParcela, dataLocal, diasDoCartao, ehPagamentoFatura, ehTaxa, grupoParcela,
   mesmaCompra, Regra, valorEmReais,
 } from './regras.ts';
 
@@ -173,15 +173,19 @@ async function processarTransacoes(
     const billId = m.billId ?? null;
     // há banco que manda o total de parcelas sem o número: entra como compra comum
     const parcelada = m.totalInstallments > 1 && m.installmentNumber >= 1;
+    const compraOriginal = m.purchaseDate ? dataLocal(m.purchaseDate) : null;
+    const mes = competencia(data, billId ? vencimentoDa[billId] ?? null : null, cartao.dia_fechamento, cartao.dia_vencimento);
     return {
       id: t.id, cartao_id: cartao.id, data, descricao: t.description, valor: valorEmReais(t),
       status: t.status === 'PENDING' ? 'PENDING' : 'POSTED',
       tipo: ehPagamentoFatura(t.description, t.category) ? 'ignorado' : 'gasto',
       parcela_num: parcelada ? m.installmentNumber : null,
       parcela_total: parcelada ? m.totalInstallments : null,
-      compra_original: m.purchaseDate ? dataLocal(m.purchaseDate) : null,
+      compra_original: compraOriginal,
       fatura_id: billId, cartao_final: m.cardNumber ?? null,
-      competencia: competencia(data, billId ? vencimentoDa[billId] ?? null : null, cartao.dia_fechamento, cartao.dia_vencimento),
+      // regra 5: banco que manda todas as parcelas de uma vez (com a data da compra)
+      competencia: parcelada
+        ? competenciaParcela(mes, compraOriginal, m.installmentNumber, cartao.dia_fechamento, cartao.dia_vencimento) : mes,
       atualizado_em: new Date().toISOString(),
       _categoriaPluggy: t.category,
     };

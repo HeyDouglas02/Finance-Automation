@@ -43,6 +43,17 @@ export function competencia(data: string, vencimentoFatura: string | null, diaFe
 }
 
 /**
+ * Mês de uma parcela (regra 5). Há banco que manda todas as parcelas de uma vez, com a data da compra:
+ * a parcela n cai n − 1 meses depois do mês da compra. Nunca puxa para antes do mês que a data ou a fatura dão.
+ */
+export function competenciaParcela(mes: string, compraOriginal: string | null, parcelaNum: number | null,
+  diaFechamento: number, diaVencimento: number): string {
+  if (!compraOriginal || !parcelaNum || parcelaNum < 2) return mes;
+  const pelaCompra = somaMes(competencia(compraOriginal, null, diaFechamento, diaVencimento), parcelaNum - 1);
+  return pelaCompra > mes ? pelaCompra : mes;
+}
+
+/**
  * Dias de um cartão novo (regra 20), a partir das datas que o banco manda no cartão.
  * Sem a data de fechamento, estima 10 dias antes do vencimento; sem nenhuma, fecha 26 e vence 8.
  */

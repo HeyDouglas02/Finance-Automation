@@ -39,6 +39,7 @@ O orçamento de um mês é pago com a renda que cai no mês seguinte, como um sa
 - A classificação dada a uma parcela vale para as seguintes da mesma compra.
 - Parcelas da mesma compra são agrupadas mesmo que o banco informe a data da compra com até 5 dias de diferença.
 - Se o banco manda o total de parcelas sem o número da parcela, a compra entra como compra comum (sem "3/10" e sem previsão das seguintes).
+- Se o banco manda todas as parcelas de uma vez, com a data da compra (ex.: Inter), cada parcela vai para o mês da compra mais o número dela menos 1 (a 5/12 de uma compra de novembro cai em março). Nunca volta para antes do mês que a data ou a fatura dão.
 
 ## 6. Débito
 
