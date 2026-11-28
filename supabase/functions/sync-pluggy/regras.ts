@@ -86,10 +86,13 @@ export function achaRegra(descricao: string, valor: number, regras: Regra[]): Re
     (r.valor == null || Math.abs(Number(r.valor) - valor) < 0.01)) ?? null;
 }
 
-/** Chave que agrupa as parcelas da mesma compra (igual à usada na view v_itens). */
+/**
+ * Chave que agrupa as parcelas da mesma compra (igual à private.grupo_parcela do banco).
+ * Só as 17 primeiras letras do texto: há banco que corta o texto nas parcelas seguintes (regra 5).
+ */
 export function grupoParcela(cartaoId: number, descricao: string, total: number | null, compraOriginal: string | null): string | null {
   if (!total) return null;
-  return `${cartaoId}|${norm(descricao)}|${total}|${compraOriginal ? compraOriginal.slice(0, 7) : ''}`;
+  return `${cartaoId}|${norm(descricao).slice(0, 17)}|${total}|${compraOriginal ? compraOriginal.slice(0, 7) : ''}`;
 }
 
 /** Valor em reais: compras internacionais vêm na moeda original em "amount". */
