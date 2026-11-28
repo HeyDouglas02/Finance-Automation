@@ -225,7 +225,7 @@ export async function buscarTransacoes(competencia: string): Promise<Lancamento[
 export type Opcao = { id: number; nome: string; arquivada?: boolean };
 export type Rateio = { pessoa_id: number; valor: number | null; percentual: number | null };
 export type Compra = {
-  id: string; descricao: string; nome: string | null; valor: number; data: string; cartao: string;
+  id: string; descricao: string; nome: string | null; nomeSoEsta: string | null; valor: number; data: string; cartao: string;
   parcelaNum: number | null; parcelaTotal: number | null; categoriaId: number | null; rateios: Rateio[];
 };
 
@@ -242,14 +242,14 @@ export async function buscarOpcoes(): Promise<{ categorias: Opcao[]; pessoas: Op
 
 export async function buscarCompra(id: string): Promise<Compra> {
   const { data, error } = await supabase.from('transacoes')
-    .select('id, descricao, valor, data, parcela_num, parcela_total, categoria_id, cartoes(nome), rateios(pessoa_id, valor, percentual)')
+    .select('id, descricao, nome, valor, data, parcela_num, parcela_total, categoria_id, cartoes(nome), rateios(pessoa_id, valor, percentual)')
     .eq('id', id).single();
   if (error) throw error;
   const n = await supabase.from('nomes_compra').select('nome').eq('texto', data.descricao).maybeSingle();
   if (n.error) throw n.error;
   const cartao = data.cartoes as unknown as { nome: string } | null;   // relação 1:1, o tipo gerado não sabe
   return {
-    id: data.id, descricao: data.descricao, nome: n.data?.nome ?? null, valor: num(data.valor), data: data.data, cartao: cartao?.nome ?? '',
+    id: data.id, descricao: data.descricao, nome: n.data?.nome ?? null, nomeSoEsta: data.nome, valor: num(data.valor), data: data.data, cartao: cartao?.nome ?? '',
     parcelaNum: data.parcela_num, parcelaTotal: data.parcela_total, categoriaId: data.categoria_id,
     rateios: (data.rateios ?? []).map(r => ({ pessoa_id: r.pessoa_id, valor: r.valor === null ? null : num(r.valor), percentual: r.percentual === null ? null : num(r.percentual) })),
   };
@@ -260,6 +260,12 @@ export async function salvarNomeCompra(texto: string, nome: string): Promise<voi
   const { error } = nome.trim()
     ? await supabase.from('nomes_compra').upsert({ texto, nome: nome.trim() })
     : await supabase.from('nomes_compra').delete().eq('texto', texto);
+  if (error) throw error;
+}
+
+/** Nome só desta compra (regra 24): vale para ela e, se for parcelada, para todas as parcelas dela. Vazio apaga. */
+export async function salvarNomeSoEsta(id: string, nome: string): Promise<void> {
+  const { error } = await supabase.rpc('nomear_compra', { p_transacao: id, p_nome: nome });
   if (error) throw error;
 }
 

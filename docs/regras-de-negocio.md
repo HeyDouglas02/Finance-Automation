@@ -205,8 +205,10 @@ Renda base
 
 - A compra do cartão pode ter um **nome** escolhido, além do texto que o banco manda (ex.: "JIM EDUARDA" = "Academia"). Fica na tela **Classificar**, opcional.
 - O app mostra o nome no lugar do texto do banco em todas as telas e no link de exportar (regra 23). O texto do banco continua aparecendo na tela Classificar.
-- O nome fica ligado ao **texto exato do banco**: vale para todas as compras com esse texto, as que já existem e as que chegarem depois.
+- Normalmente o nome fica ligado ao **texto exato do banco**: vale para todas as compras com esse texto, as que já existem e as que chegarem depois.
 - Renomear de novo troca em todas. Apagar o nome volta a mostrar o texto do banco.
+- **Só esta compra:** para texto que o banco repete em compras diferentes (ex.: todas do Mercado Livre vêm "MERCADOLIVRE\*MERCADOLI"). O nome vale só para ela e, se for parcelada, para todas as parcelas dela, inclusive as que ainda vão chegar.
+- O nome só desta compra vale mais que o nome do texto. Apagar volta para o nome do texto (se houver) ou para o texto do banco.
 - A sincronização nunca mexe no nome. As parcelas e as regras de categoria continuam usando o texto do banco.
 - O nome não muda a categoria.
 - Compras importadas de outra pessoa não são renomeadas aqui: o nome vem do app de quem mandou.

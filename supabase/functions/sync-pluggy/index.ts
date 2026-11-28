@@ -204,7 +204,7 @@ async function processarTransacoes(
 
   // 3) pendentes que sumiram (viraram lançamento definitivo com outro ID)
   const pendentesAntigas = ler(await db.from('transacoes')
-    .select('id, cartao_id, valor, data, categoria_id, revisado, observacao, rateios(pessoa_id, valor, percentual)')
+    .select('id, cartao_id, valor, data, categoria_id, revisado, observacao, nome, rateios(pessoa_id, valor, percentual)')
     .eq('cartao_id', cartao.id).eq('status', 'PENDING').gte('data', desde), 'transacoes pendentes');
   const sumiram = (pendentesAntigas ?? []).filter(p => !ids.includes(p.id));
 
@@ -215,6 +215,7 @@ async function processarTransacoes(
     let categoria_id: number | null = null;
     let revisado = false;
     let observacao: string | null = null;
+    let nome: string | null = null;
     let rateios: { pessoa_id: number; valor: number | null; percentual: number | null }[] = [];
 
     if (linha.tipo === 'ignorado') {
@@ -229,6 +230,7 @@ async function processarTransacoes(
         ? await parcelaAnterior(db, cartao.id, linha) : null;
 
       const origem = antiga ?? anterior;
+      nome = origem?.nome ?? null;   // regra 24: o nome só desta compra acompanha a compra
       if (origem && (origem.revisado || (origem.rateios ?? []).length)) {
         categoria_id = origem.categoria_id; revisado = true;
         observacao = antiga ? antiga.observacao : null;
@@ -247,7 +249,7 @@ async function processarTransacoes(
       }
     }
 
-    const { error } = await db.from('transacoes').insert({ ...linha, categoria_id, revisado, observacao });
+    const { error } = await db.from('transacoes').insert({ ...linha, categoria_id, revisado, observacao, nome });
     if (error) throw new Error(`Inserir ${linha.id}: ${error.message}`);
     if (rateios.length) await db.from('rateios').insert(rateios.map(x => ({ ...x, transacao_id: linha.id })));
     r.novas++;
@@ -261,7 +263,7 @@ async function processarTransacoes(
 /** Última parcela anterior da mesma compra (mesmo cartão, descrição, total e mês da compra). */
 async function parcelaAnterior(db: SupabaseClient, cartaoId: number, linha: any) {
   const { data } = await db.from('transacoes')
-    .select('id, descricao, compra_original, parcela_num, categoria_id, revisado, rateios(pessoa_id, valor, percentual)')
+    .select('id, descricao, compra_original, parcela_num, categoria_id, revisado, nome, rateios(pessoa_id, valor, percentual)')
     .eq('cartao_id', cartaoId).eq('parcela_total', linha.parcela_total).lt('parcela_num', linha.parcela_num)
     .order('parcela_num', { ascending: false });
   const alvo = grupoParcela(cartaoId, linha.descricao, linha.parcela_total, linha.compra_original);

@@ -110,11 +110,12 @@ export function FormDebito({ competencia, salvou, editando }: { competencia: str
   return <>
     <Campo id="deb-desc" rotulo="Descrição" placeholder="Ex.: Pizza Hut" value={descricao} onChange={e => setDescricao(e.target.value)} />
     <div style={{ display: 'flex', gap: 10 }}>
-      <div style={{ flex: 2 }}>
+      {/* minWidth 0: sem isso os campos não encolhem e a tela corta no celular */}
+      <div style={{ flex: 2, minWidth: 0 }}>
         <Campo id="deb-valor" rotulo={n > 1 ? 'Valor de cada parcela' : 'Valor'} inputMode="decimal" placeholder="0,00"
           value={valor} onChange={e => setValor(e.target.value)} />
       </div>
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
         <Campo id="deb-parc" rotulo="Parcelas" inputMode="numeric" value={parcelas} onChange={e => setParcelas(e.target.value)} />
       </div>
     </div>

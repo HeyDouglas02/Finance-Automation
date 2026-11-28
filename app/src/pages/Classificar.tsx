@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { dadosMudaram } from '../lib/cache';
 import { useNavigate, useParams } from 'react-router-dom';
-import { buscarCompra, buscarOpcoes, classificar, salvarNomeCompra } from '../lib/dados';
+import { buscarCompra, buscarOpcoes, classificar, salvarNomeCompra, salvarNomeSoEsta } from '../lib/dados';
 import { diaMesCurto, reais } from '../lib/formato';
 import { Icone } from '../components/Icone';
 import { Chip, DIVISAO_MINHA, Titulo, Divisao, calcularDivisao, estadoDeRateios, type EstadoDivisao } from '../components/Divisao';
@@ -19,6 +19,7 @@ export function Classificar() {
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
   const [divisao, setDivisao] = useState<EstadoDivisao>(DIVISAO_MINHA);
   const [nome, setNome] = useState('');
+  const [soEsta, setSoEsta] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
 
@@ -28,7 +29,8 @@ export function Classificar() {
     // categoria atual vale como sugestão (pendente vem sem categoria: nada marcado)
     setCategoriaId(opcoes.categorias.some(x => x.id === compra.categoriaId) ? compra.categoriaId : null);
     setDivisao(estadoDeRateios(compra.rateios, Math.abs(compra.valor)));
-    setNome(compra.nome ?? '');
+    setNome(compra.nomeSoEsta ?? compra.nome ?? '');
+    setSoEsta(compra.nomeSoEsta !== null);
   }, [compra, opcoes]);
 
   if (!compra) {
@@ -45,7 +47,13 @@ export function Classificar() {
     setSalvando(true);
     setErro('');
     try {
-      if (nome.trim() !== (compra.nome ?? '')) await salvarNomeCompra(compra.descricao, nome);
+      // regra 24: só esta compra (e as parcelas dela) ou todas com esse texto do banco
+      if (soEsta) {
+        if (nome.trim() !== (compra.nomeSoEsta ?? '')) await salvarNomeSoEsta(compra.id, nome);
+      } else {
+        if (compra.nomeSoEsta !== null) await salvarNomeSoEsta(compra.id, '');
+        if (nome.trim() !== (compra.nome ?? '')) await salvarNomeCompra(compra.descricao, nome);
+      }
       await classificar(compra.id, categoriaId, rateios);
       dadosMudaram();   // saldo, categorias, acertos… dependem da classificação
       navegar(-1);
@@ -77,12 +85,18 @@ export function Classificar() {
         </div>
       </section>
 
-      {/* regra 24: o nome vale para todas as compras com esse texto do banco */}
+      {/* regra 24: o nome vale para todas as compras com esse texto do banco, ou só para esta */}
       <Titulo>Nome</Titulo>
       <input aria-label="Nome da compra" placeholder={compra.descricao} value={nome} onChange={e => setNome(e.target.value)}
         className="pilula" style={{ height: 44, padding: '0 14px', fontSize: 15, width: '100%' }} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Chip ativo={!soEsta} onClick={() => setSoEsta(false)}>Todas com esse texto</Chip>
+        <Chip ativo={soEsta} onClick={() => setSoEsta(true)}>Só esta compra</Chip>
+      </div>
       <p className="mutado" style={{ fontSize: 13, margin: '-4px 4px 0', lineHeight: 1.5 }}>
-        Opcional. Troca em todas as compras "{compra.descricao}", as de antes e as que vierem.
+        {soEsta
+          ? `Opcional. Troca só nesta compra${parcela ? ', em todas as parcelas dela' : ''}.`
+          : `Opcional. Troca em todas as compras "${compra.descricao}", as de antes e as que vierem.`}
       </p>
 
       <Titulo>De quem é?</Titulo>
